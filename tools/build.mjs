@@ -25,7 +25,7 @@ try {
 
 const manifest = {
   name: "kolache's AIO Prompt Viewer and Editor",
-  version: "1.10.1",
+  version: "1.11.0",
   // The console is a full-page DOM overlay over the same-origin REST API, so it
   // needs full_page_access (engine 2.3.4+). Without an explicit capabilities
   // list the importer defaults to [] and the code runs in a DOM-less Worker.

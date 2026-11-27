@@ -18,6 +18,8 @@ It exists to kill the back-and-forth: instead of bouncing between five separate 
 
 On phones/tablets (where toolbar space is tight) the toolbar 🥞 is hidden — open the console from the extension's card in **Settings → Extensions** instead.
 
+**On the ui/kolacheee overhaul layout**, the 🥞 sits right after the Search button in the top bar. On phones and tablets it sits beside **+** in **All Tabs**. Builds that already include the built-in Prompt viewer have their own 🥞 in those spots, so the extension doesn't add a second one. Open the extension's console from its card in **Settings → Extensions** there.
+
 To uninstall: Settings → Extensions → trash icon. The 🥞 disappears immediately.
 
 ---

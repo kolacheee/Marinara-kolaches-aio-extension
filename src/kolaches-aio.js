@@ -251,7 +251,7 @@ function hideTip() {
 // ── Top-bar 🥞 button injection ──────────────────────────────
 function injectTopbarButton() {
   const nav = document.querySelector('nav[data-tour="panel-buttons"]');
-  if (!nav) return false;
+  if (!nav) return injectOverhaulButtons();
   if (nav.querySelector(".kaio-tab-btn")) return true;
 
   const btn = document.createElement("button");
@@ -261,6 +261,62 @@ function injectTopbarButton() {
   btn.addEventListener("click", () => openConsole());
   nav.insertBefore(btn, nav.firstChild);
   matchTopbarButtonShape(btn, nav);
+  return true;
+}
+
+// ── ui/kolacheee (the overhaul layout) ───────────────────────
+// The overhaul has no panel-buttons nav. On desktop the 🥞 goes right after the
+// top bar's Search button (the overhaul's "new tab" spot); on phones and tablets
+// it goes beside "+" in the All Tabs footer. Builds that already carry the
+// built-in Prompt viewer (its own 🥞) keep theirs, and the extension adds no
+// second button there; the extension's card in Settings still opens the console.
+function hasBuiltInPromptViewer() {
+  if (document.querySelector('[data-tour="prompt-viewer-button"], [data-component="PromptViewer"]')) return true;
+  const foot = document.querySelector(".ovm-alltabs__foot");
+  if (!foot) return false;
+  return Array.prototype.some.call(
+    foot.querySelectorAll(".ovm-round:not(.kaio-ov-btn) svg text"),
+    (t) => (t.textContent || "").includes("🥞"),
+  );
+}
+
+function injectOverhaulButtons() {
+  // Desktop top bar only; the phone top bar's title is also the Search button.
+  const search = document.querySelector('.ov-topbar [data-tour="omnibar-button"]');
+  const foot = document.querySelector(".ovm-alltabs__foot");
+  if (!search && !foot) return false;
+  if (hasBuiltInPromptViewer()) {
+    document.querySelectorAll(".kaio-ov-btn").forEach((b) => b.remove());
+    return true;
+  }
+  if (search && !search.parentNode.querySelector(".kaio-ov-btn")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ov-icon-btn kaio-ov-btn";
+    btn.title = "kolache's AIO";
+    btn.setAttribute("aria-label", "kolache's AIO");
+    btn.innerHTML = '<span class="kaio-tab-emoji">🥞</span>';
+    btn.addEventListener("click", () => openConsole());
+    search.insertAdjacentElement("afterend", btn);
+  }
+  if (foot && !foot.querySelector(".kaio-ov-btn")) {
+    const plus = foot.querySelector(".ovm-round");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ovm-round kaio-ov-btn";
+    btn.title = "kolache's AIO";
+    btn.setAttribute("aria-label", "kolache's AIO");
+    btn.innerHTML = '<span class="kaio-ov-round-emoji">🥞</span>';
+    btn.addEventListener("click", () => {
+      // Close All Tabs first (its last footer button is Done), then open.
+      const buttons = foot.querySelectorAll("button:not(.kaio-ov-btn)");
+      const done = buttons[buttons.length - 1];
+      if (done && done !== plus) done.click();
+      openConsole();
+    });
+    if (plus) plus.insertAdjacentElement("afterend", btn);
+    else foot.insertBefore(btn, foot.firstChild);
+  }
   return true;
 }
 
@@ -528,12 +584,33 @@ function closeConsoleNow() {
 }
 
 // ── Loading data ──────────────────────────────────────────────
+// Newer engines page GET /characters ({ items, hasMore }); the catalog's summary
+// view is the light way to list them all. Older engines return a plain array
+// from /characters and have no catalog, so fall back to that.
+async function listAllCharacters() {
+  const out = [];
+  try {
+    for (let offset = 0; offset < 100000;) {
+      const page = await api("GET", "/characters/catalog?view=summary&sort=name-asc&limit=100&offset=" + offset);
+      if (Array.isArray(page)) return page;
+      const items = page && Array.isArray(page.items) ? page.items : [];
+      out.push(...items);
+      if (!page || !page.hasMore || !items.length) break;
+      offset += items.length;
+    }
+    return out;
+  } catch {
+    const all = await api("GET", "/characters");
+    return Array.isArray(all) ? all : all && Array.isArray(all.items) ? all.items : [];
+  }
+}
+
 async function loadAllSources() {
   try {
     const [presets, lorebooks, characters, personas] = await Promise.all([
       api("GET", "/prompts/").catch(() => []),
       api("GET", "/lorebooks").catch(() => []),
-      api("GET", "/characters").catch(() => []),
+      listAllCharacters().catch(() => []),
       api("GET", "/characters/personas/list").catch(() => []),
     ]);
     state.presets    = Array.isArray(presets)    ? presets    : [];
@@ -7066,7 +7143,7 @@ kaioOnCleanup(() => {
   if (overlayEl && overlayEl.parentNode) overlayEl.parentNode.removeChild(overlayEl);
   overlayEl = null;
   document.removeEventListener("keydown", onKeydown);
-  document.querySelectorAll(".kaio-tab-btn, .kaio-ext-launcher").forEach((b) => b.remove());
+  document.querySelectorAll(".kaio-tab-btn, .kaio-ov-btn, .kaio-ext-launcher").forEach((b) => b.remove());
 });
 
 kaioInjectNow();

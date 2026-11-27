@@ -2,6 +2,19 @@
 
 All notable changes to **kolache's AIO Prompt Viewer and Editor** are recorded here.
 
+## [1.11.0] — 2026-11-27
+
+Works on the **ui/kolacheee** overhaul layout.
+
+### Added
+
+- **🥞 buttons in the overhaul layout.** The overhaul has no tab-strip nav for the old button to sit in. On a computer the 🥞 now goes right after the top bar's Search button. On phones and tablets it goes beside **+** in **All Tabs**, and tapping it closes All Tabs and opens the console. Both are found by stable `data-tour` / class anchors and re-added by the same observer after re-renders.
+- **Steps aside for the built-in Prompt viewer.** ui/kolacheee builds that ship the built-in Prompt viewer already have a 🥞 in both places, so the extension adds no second button there. Its button on the card in **Settings → Extensions** still opens this console.
+
+### Fixed
+
+- **The Character picker was empty on newer engines.** `GET /characters` now returns one page (`{ items, hasMore }`) instead of an array, so the list came back empty. The console now pages through `/characters/catalog?view=summary` and falls back to the old array on engines without the catalog.
+
 ## [1.10.1] — 2026-08-21
 
 Compatibility with Marinara Engine's locked-down **Personal Extensions** system (2.3.4+), plus a summary exporter and a real fix for what 🔍 Inspect was leaving out.

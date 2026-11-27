@@ -58,6 +58,11 @@
   filter: saturate(1.1);
 }
 
+/* ui/kolacheee (overhaul) buttons: the top bar's ov-icon-btn and the All Tabs
+   footer's ovm-round already give the shape; only the emoji needs sizing. */
+.kaio-ov-btn .kaio-tab-emoji { font-size: 0.9375rem; line-height: 1; }
+.kaio-ov-round-emoji { font-size: 1.25rem; line-height: 1; }
+
 /* Extension-card launcher (Settings → Extensions) */
 .kaio-ext-launcher {
   background: transparent;
